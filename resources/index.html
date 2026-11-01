@@ -230,8 +230,12 @@
   var boxSoon = document.getElementById('lb-soon');
   var lastFocus = null;
   function $(el, sel) { return el.querySelector(sel); }
+  // Only where a real pointer can hover: on touch screens a tap would start the preview
+  // under the finger, so phones and tablets just show the cover and open the lightbox.
+  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   document.querySelectorAll('button.media[data-video]').forEach(function (btn) {
     var v = btn.querySelector('video');
+    if (!canHover) return;
     function start() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     function stop() { v.pause(); v.currentTime = 0; }
     v.addEventListener('playing', function () { btn.classList.add('playing'); });
