@@ -78,7 +78,7 @@
   .bar.t { height: 26px; background: var(--surface-sunken); margin-bottom: 8px; }
 
   .card { cursor: pointer; }
-  .lightbox { position: fixed; inset: 0; z-index: 50; background: rgba(12,11,10,.86); display: flex; align-items: center; justify-content: center; padding: clamp(24px, 6vh, 72px) clamp(16px, 6vw, 96px); overflow-y: auto; }
+  .lightbox { --lbpad: clamp(24px, 6vh, 72px); position: fixed; inset: 0; z-index: 50; background: rgba(12,11,10,.86); display: flex; align-items: center; justify-content: center; padding: var(--lbpad) clamp(16px, 6vw, 96px); overflow-y: auto; }
   .lightbox[hidden] { display: none; }
   /* side by side only while the video is taller than the text column (about 480px), so neither
      letterboxes nor scrolls; narrower or shorter windows stack the text under the video */
@@ -94,7 +94,17 @@
   .lb-side .summary { flex-grow: 1; }
   .lb-cta { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 8px; border-radius: 4px; background: #f2894f; color: #161311; font-weight: 600; font-size: 16px; text-decoration: none; }
   .lb-cta:hover { background: #f7a876; }
-  @media (max-width: 1240px), (max-height: 620px) { .lb-grid { grid-template-columns: minmax(0, 1fr); width: min(1000px, 100%); } }
+  /* Stacked: the popup never grows past the visible screen (dvh, so mobile browser bars count).
+     The video takes at most ~60% of that height; the text below it scrolls, with the date and
+     close button pinned at the top of the scroll. */
+  @media (max-width: 1240px), (max-height: 620px) {
+    .lb-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr);
+      width: min(1000px, 100%, calc((100vh - 2 * var(--lbpad)) * 0.6 * 16 / 9));
+      width: min(1000px, 100%, calc((100dvh - 2 * var(--lbpad)) * 0.6 * 16 / 9));
+      max-height: calc(100vh - 2 * var(--lbpad)); max-height: calc(100dvh - 2 * var(--lbpad)); }
+    .lb-side { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-top: 0; }
+    .lb-top { position: sticky; top: 0; z-index: 1; padding-top: 16px; padding-bottom: 6px; margin-bottom: -6px; background: var(--surface-card); }
+  }
 
 
   @media (max-width: 600px) {
