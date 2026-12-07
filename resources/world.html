@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Superintelligence Foundry</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" type="image/svg+xml" href="https://superfoundry.dev/assets/logo/aleph-mark-light.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="https://superfoundry.dev/assets/logo/aleph-mark-dark.svg" media="(prefers-color-scheme: dark)">
+<style>
+@font-face{font-family:"Manrope";src:url("fonts/Manrope-Variable.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo";src:url("fonts/Archivo-Variable.woff2") format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("fonts/IBMPlexMono-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+:root{--paper:#F3EFE8;--card:#FFFDFA;--ink:#161311;--muted:#6F665D;--line:rgba(22,19,17,.30);--ember:#E8703A;--ember-ink:#C4551F;--olive-ink:#5C6E36}
+:root[data-ia-theme="dark"]{--paper:#121110;--card:#201D1A;--ink:#F5F3EE;--muted:rgba(245,243,238,.62);--line:rgba(245,243,238,.28);--ember-ink:#F2894F;--olive-ink:#9BB365}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Archivo','Helvetica Neue',Arial,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:420px}
+.eyebrow{font:500 .68rem/1 'IBM Plex Mono','SF Mono',Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--olive-ink)}
+h1{margin:18px 0 10px;font:600 2rem/1.08 'Manrope','Helvetica Neue',sans-serif;letter-spacing:-.03em}
+p{margin:0 0 26px;font-size:1rem;line-height:1.5;color:var(--muted)}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+input{min-width:0;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:500 1rem 'Archivo',sans-serif;outline:none}
+input:focus{border-color:var(--ink)}
+button{height:46px;padding:0 20px;border:0;border-radius:6px;background:var(--ember);color:#161311;font:600 .95rem 'Manrope',sans-serif;letter-spacing:-.01em;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.msg{min-height:1.5em;margin:14px 0 0;font-size:.9rem;color:var(--ember-ink)}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem('ia-theme-2')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-ia-theme',t)})();</script>
+</head>
+<body>
+<main>
+  <span class="eyebrow">Superintelligence Foundry</span>
+  <h1>This page is private for now.</h1>
+  <p>Enter the password you were given to read it.</p>
+  <form id="f" autocomplete="off">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" placeholder="Password" autofocus required>
+    <button id="go" type="submit">Open</button>
+  </form>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+</main>
+<script>
+(function(){
+  'use strict';
+  var SALT='kgbsEg6WfgVJvyoJl6xpjg==',ITER=600000,CHECK='tX1jtnuxGMxvplscB8xzjH9p311990/rJwEiPxK+',DIR='media/world/',STORE='lhwm-key';
+  var S=window.crypto&&crypto.subtle,f=document.getElementById('f'),pw=document.getElementById('pw'),go=document.getElementById('go'),msg=document.getElementById('msg');
+  function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+  function tob64(u){var s='';for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
+  function dec(key,buf){var u=new Uint8Array(buf);return S.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))}
+  function imp(raw){return S.importKey('raw',raw,'AES-GCM',false,['decrypt'])}
+  function derive(p){return S.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']).then(function(k){return S.deriveBits({name:'PBKDF2',salt:b64(SALT),iterations:ITER,hash:'SHA-256'},k,256)}).then(function(bits){return new Uint8Array(bits)})}
+  function open(raw){
+    return imp(raw).then(function(key){
+      return dec(key,b64(CHECK).buffer).then(function(){
+        try{sessionStorage.setItem(STORE,tob64(raw))}catch(e){}
+        var urls={};
+        window.LHWM_ASSET=function(name,type){
+          if(!urls[name])urls[name]=fetch(DIR+name+'.bin').then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(function(b){return dec(key,b)}).then(function(b){return URL.createObjectURL(new Blob([b],{type:type||(/\.webp$/.test(name)?'image/webp':/\.jpg$/.test(name)?'image/jpeg':'application/octet-stream')}))});
+          return urls[name];
+        };
+        return fetch(DIR+'page.bin').then(function(r){if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(function(b){return dec(key,b)}).then(function(b){
+          var html=new TextDecoder().decode(b);document.open();document.write(html);document.close();
+        });
+      });
+    });
+  }
+  if(!S){msg.textContent='This page needs a current browser and a secure connection.';go.disabled=true;return}
+  try{var saved=sessionStorage.getItem(STORE);if(saved)open(b64(saved)).catch(function(){try{sessionStorage.removeItem(STORE)}catch(e){}})}catch(e){}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();go.disabled=true;msg.textContent='Opening.';
+    derive(pw.value).then(open).catch(function(){msg.textContent='That password is not right.';go.disabled=false;pw.select()});
+  });
+})();
+</script>
+</body>
+</html>
