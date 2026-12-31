@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Superintelligence Foundry</title>
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" type="image/svg+xml" href="/assets/logo/aleph-mark-light.svg" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="/assets/logo/aleph-mark-dark.svg" media="(prefers-color-scheme: dark)">
+<style>
+@font-face{font-family:"Manrope";src:url("/resources/fonts/Manrope-Variable.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo";src:url("/resources/fonts/Archivo-Variable.woff2") format("woff2");font-weight:400 800;font-style:normal;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url("/resources/fonts/IBMPlexMono-Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+:root{--paper:#F3EFE8;--card:#FFFDFA;--ink:#161311;--muted:#6F665D;--line:rgba(22,19,17,.30);--ember:#E8703A;--ember-ink:#C4551F;--olive-ink:#5C6E36}
+:root[data-ia-theme="dark"]{--paper:#121110;--card:#201D1A;--ink:#F5F3EE;--muted:rgba(245,243,238,.62);--line:rgba(245,243,238,.28);--ember-ink:#F2894F;--olive-ink:#9BB365}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Archivo','Helvetica Neue',Arial,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:420px}
+.eyebrow{font:500 .68rem/1 'IBM Plex Mono','SF Mono',Consolas,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--olive-ink)}
+h1{margin:18px 0 10px;font:600 2rem/1.08 'Manrope','Helvetica Neue',sans-serif;letter-spacing:-.03em}
+p{margin:0 0 26px;font-size:1rem;line-height:1.5;color:var(--muted)}
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+input{min-width:0;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:500 1rem 'Archivo',sans-serif;outline:none}
+input:focus{border-color:var(--ink)}
+button{height:46px;padding:0 20px;border:0;border-radius:6px;background:var(--ember);color:#161311;font:600 .95rem 'Manrope',sans-serif;letter-spacing:-.01em;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+.msg{min-height:1.5em;margin:14px 0 0;font-size:.9rem;color:var(--ember-ink)}
+
+:root[data-ia-theme="light"] .msg{color:#a34014}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+button:hover:not(:disabled){filter:brightness(1.06)}
+@media(max-width:375px){body{padding:18px}button{padding:0 14px}}
+</style>
+<script>(function(){var t=null;try{t=localStorage.getItem('ia-theme-2')}catch(e){}if(t!=='dark'&&t!=='light'){try{t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){t='light'}}document.documentElement.setAttribute('data-ia-theme',t)})();</script>
+</head>
+<body>
+<main>
+  <span class="eyebrow">Superintelligence Foundry</span>
+  <h1>This page is private for now.</h1>
+  <p>Enter the password you were given to read it.</p>
+  <form id="f" autocomplete="off">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" placeholder="Password" aria-describedby="msg" autocapitalize="none" spellcheck="false" autofocus required>
+    <button id="go" type="submit" disabled>Open</button>
+  </form>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <noscript>Enable JavaScript to open this private page.</noscript>
+</main>
+<script>
+(() => {
+  'use strict';
+  const pw = document.getElementById('pw');
+  const go = document.getElementById('go');
+  const msg = document.getElementById('msg');
+  const form = document.getElementById('f');
+  const subtle = window.crypto && window.crypto.subtle;
+  if (!subtle) {
+    msg.textContent = 'Open this page in a current browser using HTTPS.';
+    return;
+  }
+  let file;
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (go.disabled) return;
+    go.disabled = true;
+    pw.readOnly = true;
+    pw.removeAttribute('aria-invalid');
+    msg.textContent = 'Opening…';
+    let content;
+    try {
+      if (!file) {
+        const response = await fetch('/resources/media/abstract/page.bin?v=2ab159b4449e5ce286c2', {cache:'no-store', credentials:'omit'});
+        if (!response.ok) throw new Error();
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (bytes.byteLength !== 2015029) throw new Error();
+        file = bytes;
+      }
+      const base = await subtle.importKey('raw', new TextEncoder().encode(pw.value), 'PBKDF2', false, ['deriveKey']);
+      const key = await subtle.deriveKey(
+        {name:'PBKDF2', salt:file.subarray(0,16), iterations:600000, hash:'SHA-256'},
+        base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+      const plain = await subtle.decrypt({name:'AES-GCM', iv:file.subarray(16,28)}, key, file.subarray(28));
+      content = new TextDecoder().decode(plain);
+    } catch (error) {
+      go.disabled = false;
+      pw.readOnly = false;
+      if (error.name === 'OperationError') {
+        msg.textContent = 'That password is not right. Try again.';
+        pw.setAttribute('aria-invalid','true');
+      } else {
+        msg.textContent = 'The page could not load. Check your connection and try again.';
+      }
+      pw.focus();
+      pw.select();
+      return;
+    }
+    pw.value = '';
+    document.open();
+    document.write(content);
+    document.close();
+    const target = location.hash.slice(1);
+    if (target) requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({behavior:'instant'}));
+  });
+  go.disabled = false;
+})();
+</script>
+</body>
+</html>
