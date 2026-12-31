@@ -72,10 +72,10 @@ button:hover:not(:disabled){filter:brightness(1.06)}
     let content;
     try {
       if (!file) {
-        const response = await fetch('/resources/media/abstract/page.bin?v=2ab159b4449e5ce286c2', {cache:'no-store', credentials:'omit'});
+        const response = await fetch('/resources/media/abstract/page.bin?v=25ae882cc36bf50bf970', {cache:'no-store', credentials:'omit'});
         if (!response.ok) throw new Error();
         const bytes = new Uint8Array(await response.arrayBuffer());
-        if (bytes.byteLength !== 2015029) throw new Error();
+        if (bytes.byteLength !== 2007097) throw new Error();
         file = bytes;
       }
       const base = await subtle.importKey('raw', new TextEncoder().encode(pw.value), 'PBKDF2', false, ['deriveKey']);
